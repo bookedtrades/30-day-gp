@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booked Trades — 30-Day Action Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0d0d0d; --surface: #111111; --card: #191919;
+    --border: #272727; --border2: #333;
+    --orange: #f97316; --orange-dim: rgba(249,115,22,0.25); --orange-glow: rgba(249,115,22,0.08);
+    --white: #f0ebe4; --muted: #666; --muted2: #888;
+    --green: #4ade80; --green-dim: rgba(74,222,128,0.1);
+    --blue: #60a5fa; --blue-dim: rgba(96,165,250,0.1);
+    --yellow: #fbbf24;
+  }
+  html { background: var(--black); scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--black); color: var(--white); min-height: 100vh; position: relative; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; opacity: 0.5; }
+
+  .sticky-header { position: sticky; top: 0; z-index: 100; background: rgba(13,13,13,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 32px; }
+  .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 32px; height: 64px; }
+  .header-brand { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.1em; white-space: nowrap; flex-shrink: 0; }
+  .header-brand span { color: var(--orange); }
+  .week-tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .week-tabs::-webkit-scrollbar { display: none; }
+  .week-tab { padding: 6px 16px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; border: 1px solid transparent; color: var(--muted2); background: transparent; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .week-tab:hover { color: var(--white); border-color: var(--border2); }
+  .week-tab.active { background: var(--orange); color: #000; border-color: var(--orange); }
+  .header-progress { display: flex; align-items: center; gap: 12px; flex-shrink: 0; font-size: 12px; color: var(--muted2); font-family: 'DM Mono', monospace; }
+  .progress-bar-wrap { width: 100px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--orange); border-radius: 2px; transition: width 0.4s ease; }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 40px 32px 80px; position: relative; z-index: 1; }
+
+  .hero { margin-bottom: 40px; }
+  .hero-top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 24px; }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px, 9vw, 96px); line-height: 0.88; letter-spacing: 0.02em; }
+  .hero-title .orange { color: var(--orange); }
+  .hero-title .dim { color: var(--muted); }
+  .hero-meta { text-align: right; }
+  .hero-meta-label { font-size: 11px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .hero-meta-dates { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--muted2); }
+
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+  .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 18px 20px; position: relative; overflow: hidden; }
+  .kpi-card.accent { border-color: var(--orange-dim); background: var(--orange-glow); }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; }
+  .kpi-card.accent::before { background: var(--orange); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.blue::before { background: var(--blue); }
+  .kpi-card.yellow::before { background: var(--yellow); }
+  .kpi-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted2); margin-bottom: 6px; font-weight: 500; }
+  .kpi-value { font-family: 'Bebas Neue', sans-serif; font-size: 36px; line-height: 1; color: var(--white); }
+  .kpi-card.accent .kpi-value { color: var(--orange); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; font-family: 'DM Mono', monospace; }
+  .sales-track { display: flex; gap: 8px; margin-top: 10px; }
+  .sales-pip { width: 20px; height: 20px; border-radius: 3px; border: 1.5px solid var(--border2); transition: all 0.3s; cursor: pointer; }
+  .sales-pip.done { background: var(--orange); border-color: var(--orange); }
+
+  .va-gate { background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.25); border-radius: 6px; padding: 14px 20px; margin-bottom: 40px; display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--white); line-height: 1.5; }
+  .va-gate-icon { font-size: 18px; flex-shrink: 0; }
+  .va-gate strong { color: var(--yellow); }
+
+  .week-section { display: none; animation: fadeIn 0.3s ease; }
+  .week-section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .week-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); gap: 24px; flex-wrap: wrap; }
+  .week-number { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 0.25em; color: var(--orange); text-transform: uppercase; margin-bottom: 6px; }
+  .week-theme { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 0.04em; line-height: 1; color: var(--white); }
+  .week-dates-label { font-size: 12px; color: var(--muted); margin-top: 6px; font-family: 'DM Mono', monospace; }
+  .milestones { display: flex; flex-direction: column; gap: 8px; min-width: 260px; }
+  .milestone-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .milestone-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--white); font-weight: 400; }
+  .milestone-item .m-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .m-dot.orange { background: var(--orange); }
+  .m-dot.green { background: var(--green); }
+  .m-dot.blue { background: var(--blue); }
+  .m-dot.yellow { background: var(--yellow); }
+
+  .focus-card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 24px 28px; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .focus-section-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 12px; }
+  .focus-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .focus-list li { font-size: 13px; color: var(--white); display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+  .focus-list li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--orange); flex-shrink: 0; margin-top: 5px; }
+
+  .daily-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 32px; }
+  .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; transition: border-color 0.2s; }
+  .day-card:hover { border-color: var(--border2); }
+  .day-card.today { border-color: var(--orange-dim); box-shadow: 0 0 0 1px var(--orange-dim) inset; }
+  .day-card.holiday { opacity: 0.6; background: var(--surface); }
+  .day-card.weekend { opacity: 0.75; }
+  .day-head { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .day-name { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted2); font-weight: 600; }
+  .day-date { font-family: 'Bebas Neue', sans-serif; font-size: 20px; line-height: 1; color: var(--white); }
+  .day-card.today .day-date { color: var(--orange); }
+  .today-badge { font-size: 9px; font-weight: 600; letter-spacing: 0.1em; padding: 2px 6px; background: var(--orange); color: #000; border-radius: 2px; text-transform: uppercase; display: none; }
+  .day-card.today .today-badge { display: block; }
+  .day-body { padding: 10px 12px 12px; }
+  .holiday-tag { font-size: 11px; color: var(--yellow); font-weight: 500; padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+  .day-tasks { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .day-task { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; user-select: none; }
+  .task-cb { width: 14px; height: 14px; border: 1.5px solid var(--border2); border-radius: 2px; flex-shrink: 0; margin-top: 2px; transition: all 0.15s; position: relative; }
+  .day-task.checked .task-cb { background: var(--orange); border-color: var(--orange); }
+  .day-task.checked .task-cb::after { content: ''; position: absolute; top: 1px; left: 3px; width: 5px; height: 3px; border-left: 1.5px solid #000; border-bottom: 1.5px solid #000; transform: rotate(-45deg); }
+  .task-text { font-size: 11.5px; line-height: 1.4; color: var(--white); transition: color 0.15s; }
+  .day-task.checked .task-text { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted); }
+  .nn-bar { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px; }
+  .nn-tag { font-size: 9px; letter-spacing: 0.05em; padding: 2px 6px; border-radius: 2px; background: var(--surface); border: 1px solid var(--border); color: var(--muted2); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .nn-tag.done { background: rgba(249,115,22,0.12); border-color: var(--orange-dim); color: var(--orange); }
+  .nn-tag.lift { background: var(--blue-dim); border-color: rgba(96,165,250,0.3); color: var(--blue); }
+  .nn-tag.lift.done { background: rgba(96,165,250,0.2); border-color: var(--blue); }
+
+  .footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .footer-brand { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 0.2em; color: var(--muted); }
+  .footer-brand span { color: var(--orange); }
+  .footer-note { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  @media (max-width: 900px) { .daily-grid { grid-template-columns: repeat(4, 1fr); } .kpi-strip { grid-template-columns: repeat(2, 1fr); } .focus-card { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .page { padding: 28px 16px 60px; } .sticky-header { padding: 0 16px; } .daily-grid { grid-template-columns: repeat(2, 1fr); } .week-header { flex-direction: column; } .header-inner { gap: 16px; } .header-progress { display: none; } }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="sticky-header">
+  <div class="header-inner">
+    <div class="header-brand"><span>Booked</span> Trades</div>
+    <div class="week-tabs">
+      <button class="week-tab active" onclick="showWeek(0)">Week 1</button>
+      <button class="week-tab" onclick="showWeek(1)">Week 2</button>
+      <button class="week-tab" onclick="showWeek(2)">Week 3</button>
+      <button class="week-tab" onclick="showWeek(3)">Week 4</button>
+    </div>
+    <div class="header-progress">
+      <span id="progress-label">0 / 4 closes</span>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-title">
+          <div class="dim">30-Day</div>
+          <div>Action <span class="orange">Plan</span></div>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-meta-label">Duration</div>
+        <div class="hero-meta-dates">8 Apr — 7 May 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi-card accent">
+      <div class="kpi-label">Revenue Goal</div>
+      <div class="kpi-value">$25K</div>
+      <div class="kpi-sub">April target</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Sales Target</div>
+      <div class="kpi-value">4 Closes</div>
+      <div class="kpi-sub" style="margin-bottom:10px">@ $3,000/mo each</div>
+      <div class="sales-track">
+        <div class="sales-pip" onclick="toggleSale(0)" title="Close #1"></div>
+        <div class="sales-pip" onclick="toggleSale(1)" title="Close #2"></div>
+        <div class="sales-pip" onclick="toggleSale(2)" title="Close #3"></div>
+        <div class="sales-pip" onclick="toggleSale(3)" title="Close #4"></div>
+      </div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Savings Target</div>
+      <div class="kpi-value">$5K</div>
+      <div class="kpi-sub">Non-negotiable</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">VA Hire</div>
+      <div class="kpi-value">Post-Sales</div>
+      <div class="kpi-sub">Unlocks on close #4</div>
+    </div>
+  </div>
+
+  <div class="va-gate">
+    <div class="va-gate-icon">🔒</div>
+    <div><strong>VA hire is gated behind your 4 closes.</strong> The moment close #4 lands, post the job on OnlineJobs.ph immediately. Use Weeks 1-3 to finish SOPs so you have something to hand off from day one when the hire comes.</div>
+  </div>
+
+  <!-- WEEK 1 -->
+  <div class="week-section active" id="week-0">
+    <div class="week-header">
+      <div>
+        <div class="week-number">Week 01 / 04</div>
+        <div class="week-theme">LOCK IN<br>THE ENGINE</div>
+        <div class="week-dates-label">Apr 8 – Apr 14</div>
+      </div>
+      <div class="milestones">
+        <div class="milestone-label">Week Milestones</div>
+        <div class="milestone-item"><div class="m-dot orange"></div>Close #1 on the board</div>
+        <div class="milestone-item"><div class="m-dot green"></div>Schedule fully locked in</div>
+        <div class="milestone-item"><div class="m-dot blue"></div>SOP #1 completed end-to-end</div>
+        <div class="milestone-item"><div class="m-dot yellow"></div>Full pipeline audited and categorised</div>
+      </div>
+    </div>
+    <div class="focus-card">
+      <div>
+        <div class="focus-section-title">Sales Focus</div>
+        <ul class="focus-list">
+          <li>Audit full pipeline — tag every lead by temperature</li>
+          <li>Book 3+ sales calls this week</li>
+          <li>Personalised follow-up to all warm leads</li>
+        </ul>
+      </div>
+      <div>
+        <div class="focus-section-title">Operations Focus</div>
+        <ul class="focus-list">
+          <li>Lock in weekly schedule template</li>
+          <li>Map SOP priorities — pick first 3 to finish</li>
+          <li>SOP #1 drafted, reviewed, and filed</li>
+        </ul>
+      </div>
+      <div>
+        <div class="focus-section-title">Client Focus</div>
+        <ul class="focus-list">
+          <li>CSM check-in with every active client</li>
+          <li>Identify any at-risk accounts early</li>
+          <li>Warm outreach to 1-2 paused clients</li>
+        </ul>
+      </div>
+    </div>
+    <div class="daily-grid">
+      <div class="day-card today" id="day-apr8">
+        <div class="day-head"><div><div class="day-name">Tuesday</div><div class="day-date">8</div></div><span class="today-badge">Today</span></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr8-1"><div class="task-cb"></div><span class="task-text">Audit full pipeline — tag by temp</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr8-2"><div class="task-cb"></div><span class="task-text">Block out April schedule template</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr8-3"><div class="task-cb"></div><span class="task-text">Map priority SOPs — pick first 3</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr8-4"><div class="task-cb"></div><span class="task-text">Follow-up to top 5 warm leads</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr9">
+        <div class="day-head"><div><div class="day-name">Wednesday</div><div class="day-date">9</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr9-1"><div class="task-cb"></div><span class="task-text">Book 2-3 sales calls for this week</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr9-2"><div class="task-cb"></div><span class="task-text">SOP #1 sprint block — 90 mins</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr9-3"><div class="task-cb"></div><span class="task-text">Call top 3 warm leads</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr10">
+        <div class="day-head"><div><div class="day-name">Thursday</div><div class="day-date">10</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr10-1"><div class="task-cb"></div><span class="task-text">Follow up all unresponded quotes</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr10-2"><div class="task-cb"></div><span class="task-text">Batch social content for the week</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr10-3"><div class="task-cb"></div><span class="task-text">Warm outreach to 1-2 paused clients</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr11">
+        <div class="day-head"><div><div class="day-name">Friday</div><div class="day-date">11</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr11-1"><div class="task-cb"></div><span class="task-text">Sales call — close attempt</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr11-2"><div class="task-cb"></div><span class="task-text">Weekly CSM round — all clients</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr11-3"><div class="task-cb"></div><span class="task-text">Week 1 review — wins and gaps</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card weekend" id="day-apr12">
+        <div class="day-head"><div><div class="day-name">Saturday</div><div class="day-date">12</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr12-1"><div class="task-cb"></div><span class="task-text">Rest and recharge</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr12-2"><div class="task-cb"></div><span class="task-text">1 social post if content is queued</span></li>
+          </ul>
+          <div class="nn-bar"><span class="nn-tag" onclick="toggleNN(this)">Move 30m</span></div>
+        </div>
+      </div>
+      <div class="day-card weekend" id="day-apr13">
+        <div class="day-head"><div><div class="day-name">Sunday</div><div class="day-date">13</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr13-1"><div class="task-cb"></div><span class="task-text">Church + young adults group</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr13-2"><div class="task-cb"></div><span class="task-text">Plan Week 2 — tasks and schedule</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr13-3"><div class="task-cb"></div><span class="task-text">Content outline for next week</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr14">
+        <div class="day-head"><div><div class="day-name">Monday</div><div class="day-date">14</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr14-1"><div class="task-cb"></div><span class="task-text">Close attempt — all warm leads</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr14-2"><div class="task-cb"></div><span class="task-text">SOP #1 — finish and file completely</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr14-3"><div class="task-cb"></div><span class="task-text">Identify leads to push hard in Week 2</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK 2 -->
+  <div class="week-section" id="week-1">
+    <div class="week-header">
+      <div>
+        <div class="week-number">Week 02 / 04</div>
+        <div class="week-theme">PUSH FOR<br>THE CLOSES</div>
+        <div class="week-dates-label">Apr 15 – Apr 21 &nbsp;|&nbsp; Easter Week</div>
+      </div>
+      <div class="milestones">
+        <div class="milestone-label">Week Milestones</div>
+        <div class="milestone-item"><div class="m-dot orange"></div>Close #2 on the board</div>
+        <div class="milestone-item"><div class="m-dot green"></div>SOPs 50% complete</div>
+        <div class="milestone-item"><div class="m-dot blue"></div>1 paused client reengaged</div>
+        <div class="milestone-item"><div class="m-dot yellow"></div>All proposals followed up within 24hrs</div>
+      </div>
+    </div>
+    <div class="focus-card">
+      <div>
+        <div class="focus-section-title">Sales Focus</div>
+        <ul class="focus-list">
+          <li>Run 3+ calls before Easter kicks in</li>
+          <li>Send proposals same day as every call</li>
+          <li>Chase every stall — don't let leads go cold</li>
+        </ul>
+      </div>
+      <div>
+        <div class="focus-section-title">Operations Focus</div>
+        <ul class="focus-list">
+          <li>SOP #2 drafted and completed</li>
+          <li>SOP #3 started this week</li>
+          <li>Build VA onboarding doc in advance</li>
+        </ul>
+      </div>
+      <div>
+        <div class="focus-section-title">Client Focus</div>
+        <ul class="focus-list">
+          <li>Personalised outreach to paused clients</li>
+          <li>All CSM check-ins before Easter break</li>
+          <li>Share recent client wins on social</li>
+        </ul>
+      </div>
+    </div>
+    <div class="daily-grid">
+      <div class="day-card" id="day-apr15">
+        <div class="day-head"><div><div class="day-name">Tuesday</div><div class="day-date">15</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr15-1"><div class="task-cb"></div><span class="task-text">Sales call — close attempt</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr15-2"><div class="task-cb"></div><span class="task-text">SOP #2 sprint block</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr15-3"><div class="task-cb"></div><span class="task-text">Start building VA onboarding doc</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr16">
+        <div class="day-head"><div><div class="day-name">Wednesday</div><div class="day-date">16</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr16-1"><div class="task-cb"></div><span class="task-text">Sales call + same-day proposal send</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr16-2"><div class="task-cb"></div><span class="task-text">SOP #2 finalised and filed</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr16-3"><div class="task-cb"></div><span class="task-text">Paused client follow-up call</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr17">
+        <div class="day-head"><div><div class="day-name">Thursday</div><div class="day-date">17</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr17-1"><div class="task-cb"></div><span class="task-text">Follow up all open proposals</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr17-2"><div class="task-cb"></div><span class="task-text">All CSM calls before Easter</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr17-3"><div class="task-cb"></div><span class="task-text">SOP #3 draft started</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card holiday" id="day-apr18">
+        <div class="day-head"><div><div class="day-name">Friday</div><div class="day-date">18</div></div></div>
+        <div class="day-body">
+          <div class="holiday-tag">🟡 Good Friday</div>
+          <ul class="day-tasks" style="margin-top:8px">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr18-1"><div class="task-cb"></div><span class="task-text">Rest, reflect and recharge</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr18-2"><div class="task-cb"></div><span class="task-text">Church service</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card holiday" id="day-apr19">
+        <div class="day-head"><div><div class="day-name">Saturday</div><div class="day-date">19</div></div></div>
+        <div class="day-body">
+          <div class="holiday-tag">🟡 Easter Saturday</div>
+          <ul class="day-tasks" style="margin-top:8px">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr19-1"><div class="task-cb"></div><span class="task-text">Family time — fully off</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="day-card holiday" id="day-apr20">
+        <div class="day-head"><div><div class="day-name">Sunday</div><div class="day-date">20</div></div></div>
+        <div class="day-body">
+          <div class="holiday-tag">🟡 Easter Sunday</div>
+          <ul class="day-tasks" style="margin-top:8px">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr20-1"><div class="task-cb"></div><span class="task-text">Church — Easter service</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr20-2"><div class="task-cb"></div><span class="task-text">Rest and be present with Erin</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="day-card holiday" id="day-apr21">
+        <div class="day-head"><div><div class="day-name">Monday</div><div class="day-date">21</div></div></div>
+        <div class="day-body">
+          <div class="holiday-tag">🟡 Easter Monday</div>
+          <ul class="day-tasks" style="margin-top:8px">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr21-1"><div class="task-cb"></div><span class="task-text">Light admin catch-up</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr21-2"><div class="task-cb"></div><span class="task-text">Plan Week 3 — close push strategy</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr21-3"><div class="task-cb"></div><span class="task-text">SOP #3 progress check</span></li>
+          </ul>
+          <div class="nn-bar"><span class="nn-tag" onclick="toggleNN(this)">Move 30m</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK 3 -->
+  <div class="week-section" id="week-2">
+    <div class="week-header">
+      <div>
+        <div class="week-number">Week 03 / 04</div>
+        <div class="week-theme">CLOSE HARD<br>POST VA</div>
+        <div class="week-dates-label">Apr 22 – Apr 28 &nbsp;|&nbsp; ANZAC Day 25 Apr</div>
+      </div>
+      <div class="milestones">
+        <div class="milestone-label">Week Milestones</div>
+        <div class="milestone-item"><div class="m-dot orange"></div>Closes #3 and #4 — target hit</div>
+        <div class="milestone-item"><div class="m-dot blue"></div>VA job posted the moment #4 lands</div>
+        <div class="milestone-item"><div class="m-dot green"></div>SOPs 75% complete</div>
+        <div class="milestone-item"><div class="m-dot yellow"></div>Paused client(s) reactivated</div>
+      </div>
+    </div>
+    <div class="focus-card">
+      <div>
+        <div class="focus-section-title">Sales Focus</div>
+        <ul class="focus-list">
+          <li>Close #3 and #4 this week — no excuses</li>
+          <li>Re-engage any stalled or ghosted proposals</li>
+          <li>Don't let leads go quiet over the long weekend</li>
+        </ul>
+      </div>
+      <div>
+        <div class="focus-section-title">Operations Focus</div>
+        <ul class="focus-list">
+          <li>Post VA job on OnlineJobs.ph the moment close #4 lands</li>
+          <li>SOP #3 completed and filed</li>
+          <li>VA onboarding doc finalised and ready to go</li>
+        </ul>
+      </div>
+      <div>
+        <div class="focus-section-title">Client Focus</div>
+        <ul class="focus-list">
+          <li>Final push on paused client reactivation</li>
+          <li>All CSM check-ins before ANZAC Day</li>
+          <li>Retention call with any at-risk clients</li>
+        </ul>
+      </div>
+    </div>
+    <div class="daily-grid">
+      <div class="day-card" id="day-apr22">
+        <div class="day-head"><div><div class="day-name">Tuesday</div><div class="day-date">22</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr22-1"><div class="task-cb"></div><span class="task-text">Sales call — close #3 push</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr22-2"><div class="task-cb"></div><span class="task-text">SOP #3 sprint block</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr22-3"><div class="task-cb"></div><span class="task-text">Paused client final follow-up</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr23">
+        <div class="day-head"><div><div class="day-name">Wednesday</div><div class="day-date">23</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr23-1"><div class="task-cb"></div><span class="task-text">Close #3 or #4 attempt — push hard</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr23-2"><div class="task-cb"></div><span class="task-text">If close #4 lands — post VA job NOW</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr23-3"><div class="task-cb"></div><span class="task-text">All CSM calls before ANZAC Day</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr24">
+        <div class="day-head"><div><div class="day-name">Thursday</div><div class="day-date">24</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr24-1"><div class="task-cb"></div><span class="task-text">Final close attempts before break</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr24-2"><div class="task-cb"></div><span class="task-text">SOP #3 finalise and file</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr24-3"><div class="task-cb"></div><span class="task-text">Monitor VA applications if job is live</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card holiday" id="day-apr25">
+        <div class="day-head"><div><div class="day-name">Friday</div><div class="day-date">25</div></div></div>
+        <div class="day-body">
+          <div class="holiday-tag">🇦🇺 ANZAC Day</div>
+          <ul class="day-tasks" style="margin-top:8px">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr25-1"><div class="task-cb"></div><span class="task-text">Dawn service if attending</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr25-2"><div class="task-cb"></div><span class="task-text">Rest — fully off</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card weekend" id="day-apr26">
+        <div class="day-head"><div><div class="day-name">Saturday</div><div class="day-date">26</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr26-1"><div class="task-cb"></div><span class="task-text">Rest and time with Erin</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr26-2"><div class="task-cb"></div><span class="task-text">1 social post if queued</span></li>
+          </ul>
+          <div class="nn-bar"><span class="nn-tag" onclick="toggleNN(this)">Move 30m</span></div>
+        </div>
+      </div>
+      <div class="day-card weekend" id="day-apr27">
+        <div class="day-head"><div><div class="day-name">Sunday</div><div class="day-date">27</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr27-1"><div class="task-cb"></div><span class="task-text">Church + young adults group</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr27-2"><div class="task-cb"></div><span class="task-text">Plan Week 4 — VA review + close mop-up</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr28">
+        <div class="day-head"><div><div class="day-name">Monday</div><div class="day-date">28</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr28-1"><div class="task-cb"></div><span class="task-text">Review VA applications (if job is live)</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr28-2"><div class="task-cb"></div><span class="task-text">SOP #4 sprint block</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr28-3"><div class="task-cb"></div><span class="task-text">CSM full client round</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK 4 -->
+  <div class="week-section" id="week-3">
+    <div class="week-header">
+      <div>
+        <div class="week-number">Week 04 / 04</div>
+        <div class="week-theme">LOCK IN<br>& WIN</div>
+        <div class="week-dates-label">Apr 29 – May 7</div>
+      </div>
+      <div class="milestones">
+        <div class="milestone-label">Week Milestones</div>
+        <div class="milestone-item"><div class="m-dot orange"></div>$25K revenue locked — April done</div>
+        <div class="milestone-item"><div class="m-dot blue"></div>VA shortlisted, interviewed, offer made</div>
+        <div class="milestone-item"><div class="m-dot green"></div>All SOPs completed and filed</div>
+        <div class="milestone-item"><div class="m-dot yellow"></div>May game plan set — ready to go again</div>
+      </div>
+    </div>
+    <div class="focus-card">
+      <div>
+        <div class="focus-section-title">Sales Focus</div>
+        <ul class="focus-list">
+          <li>Confirm all revenue — invoices sent and paid</li>
+          <li>Mop up any remaining closes</li>
+          <li>Draft May pipeline and first week targets</li>
+        </ul>
+      </div>
+      <div>
+        <div class="focus-section-title">Operations Focus</div>
+        <ul class="focus-list">
+          <li>VA shortlist from applications — top 5</li>
+          <li>Video interviews done, offer made</li>
+          <li>All SOPs completed and ready to hand off</li>
+        </ul>
+      </div>
+      <div>
+        <div class="focus-section-title">Client Focus</div>
+        <ul class="focus-list">
+          <li>Full client retention check — all accounts</li>
+          <li>Share April results with every client</li>
+          <li>Lock in May plans for high-value clients</li>
+        </ul>
+      </div>
+    </div>
+    <div class="daily-grid">
+      <div class="day-card" id="day-apr29">
+        <div class="day-head"><div><div class="day-name">Tuesday</div><div class="day-date">29</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr29-1"><div class="task-cb"></div><span class="task-text">VA shortlist — review all applications</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr29-2"><div class="task-cb"></div><span class="task-text">Client retention calls — full list</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr29-3"><div class="task-cb"></div><span class="task-text">SOP #4 complete and filed</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-apr30">
+        <div class="day-head"><div><div class="day-name">Wednesday</div><div class="day-date">30</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr30-1"><div class="task-cb"></div><span class="task-text">April revenue reconcile — $25k hit?</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr30-2"><div class="task-cb"></div><span class="task-text">VA video interviews — top 5</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="apr30-3"><div class="task-cb"></div><span class="task-text">Any remaining close attempts</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-may1">
+        <div class="day-head"><div><div class="day-name">Thursday</div><div class="day-date">May 1</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="may1-1"><div class="task-cb"></div><span class="task-text">Make VA offer — send contract</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may1-2"><div class="task-cb"></div><span class="task-text">Chase any unpaid invoices</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may1-3"><div class="task-cb"></div><span class="task-text">Batch May Week 1 social content</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-may2">
+        <div class="day-head"><div><div class="day-name">Friday</div><div class="day-date">May 2</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="may2-1"><div class="task-cb"></div><span class="task-text">Share April results with all clients</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may2-2"><div class="task-cb"></div><span class="task-text">Week 4 review — where vs plan?</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may2-3"><div class="task-cb"></div><span class="task-text">VA contract confirmed — start date set</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card weekend" id="day-may3">
+        <div class="day-head"><div><div class="day-name">Saturday</div><div class="day-date">May 3</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="may3-1"><div class="task-cb"></div><span class="task-text">Rest — you have earned it</span></li>
+          </ul>
+          <div class="nn-bar"><span class="nn-tag" onclick="toggleNN(this)">Move 30m</span></div>
+        </div>
+      </div>
+      <div class="day-card weekend" id="day-may4">
+        <div class="day-head"><div><div class="day-name">Sunday</div><div class="day-date">May 4</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="may4-1"><div class="task-cb"></div><span class="task-text">Church + young adults group</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may4-2"><div class="task-cb"></div><span class="task-text">Draft May game plan</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="day-card" id="day-may5">
+        <div class="day-head"><div><div class="day-name">Monday</div><div class="day-date">May 5</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="may5-1"><div class="task-cb"></div><span class="task-text">Confirm $25k revenue locked</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may5-2"><div class="task-cb"></div><span class="task-text">Prep VA onboarding for start date</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may5-3"><div class="task-cb"></div><span class="task-text">May targets locked and shared</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="daily-grid" style="grid-template-columns:repeat(2,1fr);max-width:320px">
+      <div class="day-card" id="day-may6">
+        <div class="day-head"><div><div class="day-name">Tuesday</div><div class="day-date">May 6</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="may6-1"><div class="task-cb"></div><span class="task-text">SOP audit — all complete?</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may6-2"><div class="task-cb"></div><span class="task-text">VA final onboarding prep</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag" onclick="toggleNN(this)">20 Outbounds</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">CSM</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" id="day-may7">
+        <div class="day-head"><div><div class="day-name">Wednesday</div><div class="day-date">May 7</div></div></div>
+        <div class="day-body">
+          <ul class="day-tasks">
+            <li class="day-task" onclick="toggleTask(this)" data-id="may7-1"><div class="task-cb"></div><span class="task-text">30-day full review</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may7-2"><div class="task-cb"></div><span class="task-text">Celebrate the wins — genuinely</span></li>
+            <li class="day-task" onclick="toggleTask(this)" data-id="may7-3"><div class="task-cb"></div><span class="task-text">May game plan finalised</span></li>
+          </ul>
+          <div class="nn-bar">
+            <span class="nn-tag lift" onclick="toggleNN(this)">Lift</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Social Post</span>
+            <span class="nn-tag" onclick="toggleNN(this)">PTT</span>
+            <span class="nn-tag" onclick="toggleNN(this)">Move 30m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-brand"><span>Booked</span> Trades</div>
+    <div class="footer-note">8 Apr – 7 May 2026 &nbsp;|&nbsp; Confidential</div>
+  </div>
+</div>
+
+<script>
+  function showWeek(i) {
+    document.querySelectorAll('.week-section').forEach((s,j)=>s.classList.toggle('active',j===i));
+    document.querySelectorAll('.week-tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  }
+  function toggleTask(el) {
+    el.classList.toggle('checked');
+    try{localStorage.setItem('bt_task_'+el.dataset.id,el.classList.contains('checked')?'1':'0');}catch(e){}
+  }
+  function toggleNN(el) {
+    el.classList.toggle('done');
+    try{localStorage.setItem('bt_nn_'+el.closest('.day-card').id+'_'+el.textContent.trim(),el.classList.contains('done')?'1':'0');}catch(e){}
+  }
+  let sales=[false,false,false,false];
+  try{const s=localStorage.getItem('bt_sales');if(s)sales=JSON.parse(s);}catch(e){}
+  function toggleSale(i){sales[i]=!sales[i];try{localStorage.setItem('bt_sales',JSON.stringify(sales));}catch(e){}renderSales();}
+  function renderSales(){
+    const pips=document.querySelectorAll('.sales-pip');
+    let count=0;
+    sales.forEach((v,i)=>{pips[i].classList.toggle('done',v);if(v)count++;});
+    document.getElementById('progress-label').textContent=count+' / 4 closes';
+    document.getElementById('progress-fill').style.width=(count/4*100)+'%';
+  }
+  window.addEventListener('load',()=>{
+    document.querySelectorAll('.day-task[data-id]').forEach(el=>{try{if(localStorage.getItem('bt_task_'+el.dataset.id)==='1')el.classList.add('checked');}catch(e){}});
+    document.querySelectorAll('.nn-tag').forEach(el=>{try{if(localStorage.getItem('bt_nn_'+el.closest('.day-card').id+'_'+el.textContent.trim())==='1')el.classList.add('done');}catch(e){}});
+    renderSales();
+  });
+</script>
+</body>
+</html>
